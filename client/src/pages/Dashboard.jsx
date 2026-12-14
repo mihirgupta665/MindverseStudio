@@ -2,7 +2,7 @@
 const Dashboard = () => {
   return (
     <div>
-        <h1>y</h1>
+        <h1>Dashboard</h1>
     </div>
   )
 }
