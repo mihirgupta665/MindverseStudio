@@ -5,6 +5,11 @@ import Layout from "./pages/Layout";
 import Dashboard from "./pages/Dashboard";
 import BlogTitles from "./pages/BlogTitles";
 import WriteArticles from "./pages/WriteArticles";
+import GenerateImages from "./pages/GenerateImages";
+import RemoveBackground from "./pages/RemoveBackground";
+import RemoveObject from "./pages/RemoveObject";
+import ReviewResume from "./pages/ReviewResume";
+import Community from "./pages/Community";
 
 const app = () => {
     return (
@@ -15,6 +20,11 @@ const app = () => {
                     <Route index element={<Dashboard />} />
                     <Route path="write-article" element={<WriteArticles />} />
                     <Route path="blog-titles" element={<BlogTitles />} />
+                    <Route path="generate-images" element={<GenerateImages />} />
+                    <Route path="remove-background" element={<RemoveBackground />} />
+                    <Route path="remove-object" element={<RemoveObject />} />
+                    <Route path="review-resume" element={<ReviewResume />} />
+                    <Route path="community" element={<Community />} />
                 </Route>
             </Routes>
         </div>
