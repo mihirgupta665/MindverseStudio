@@ -1,9 +1,11 @@
-import Navbar from "../components/components/navbar";
+import Navbar from "../components/Navbar"
+import Hero from "../components/Hero";
 
 const Home = () => {
     return (
         <>
             <Navbar />
+            <Hero />
         </>
     )
 }
