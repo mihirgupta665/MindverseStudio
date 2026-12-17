@@ -38,7 +38,7 @@ const Layout = () => {
         </div>
     )
     : (
-        <div className="flex items-center justify-center h-screengi">
+        <div className="flex items-center justify-center h-screen">
             <SignIn />
         </div>
     )
