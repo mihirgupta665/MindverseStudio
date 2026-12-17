@@ -16,7 +16,7 @@ const Layout = () => {
             <nav className="w-full px-8 min-h-14 flex items-center justify-between
             border-b border-gray-200">
                 <img
-                    className="w-50 h-14"
+                    className="w-50 h-14 cursor-pointer"
                     src={assets.logo}
                     alt=""
                     onClick={() => navigate("/")}
