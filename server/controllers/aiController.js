@@ -12,8 +12,8 @@ const AI = new OpenAI({
 export const generateArticle = async (req, res) => {
     try{
         const {userId} = req.auth();
-        const {prompt, lenght} = req.body()
-        const plan = req.plan();
+        const {prompt, length} = req.body;
+        const plan = req.plan;
         const free_usage = req.free_usage;
 
         if(plan !== "premium" && free_usage >= 10){
@@ -21,7 +21,7 @@ export const generateArticle = async (req, res) => {
         }
 
         const response = await AI.chat.completions.create({
-            model: "gemini-2.0-flash",
+            model: "gemini-3.5-flash-lite",
             messages: [
                 {
                     role: "user",
