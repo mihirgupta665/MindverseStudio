@@ -2,6 +2,7 @@
 import OpenAI from "openai";
 import sql from "../configs/db.js";
 import { clerkClient } from "@clerk/express";
+import axios from "axios";
 
 const AI = new OpenAI({
     apiKey: process.env.GEMINI_API_KEY,
@@ -99,3 +100,43 @@ export const generateBlogTitle = async (req, res) => {
     }
 }
 
+export const generateImage = async (req, res) => {
+    try {
+        const { userId } = req.auth();
+        const { prompt, publish } = req.body;
+        const plan = req.plan;
+
+        if (plan !== "premium") {
+            return res.json({ success: false, message: "This Feature is only available for premium subscriptions" })
+        }
+
+        const formData = new FormData()
+        formData.append('prompt', prompt)
+        const {data} = await axios.post("https://clipdrop-api.co/text-to-image/v1", formData, {
+            headers: {'x-api-key' : process.env.your_api_key},
+            responseType: "arraybuffer",
+        })
+
+        const base64Image = `data:image/png;base64,${Buffer.from(data, 'binary').toString('base64')}`;
+
+        
+
+        await sql`INSERT INTO creations (user_id, prompt, content, type) VALUES
+        (${userId}, ${prompt}, ${content}, 'blog-title')`
+
+        if (plan !== 'premium') {
+            await clerkClient.users.updateUserMetadata(userId, {
+                privateMetadata: {
+                    free_usage: free_usage + 1
+                }
+            })
+        }
+
+        res.json({ success: true, content })
+
+
+    } catch (error) {
+        console.log(error.message)
+        res.json({ success: false, message: error.message })
+    }
+}  
