@@ -12,16 +12,18 @@ import ReviewResume from "./pages/ReviewResume";
 import Community from "./pages/Community";
 import { useAuth } from "@clerk/react";
 import { useEffect } from "react";
+import { ToastContainer, toast } from 'react-toastify';
 
 const app = () => {
 
-    const {getToken} = useAuth()
-    useEffect(() => {
-        getToken().then((token) => console.log(token));  
-    }, [])
+    // const {getToken} = useAuth()
+    // useEffect(() => {
+    //     getToken().then((token) => console.log(token));  
+    // }, [])
 
     return (
         <div>
+            <ToastContainer />
             <Routes>
                 <Route path="/" element={<Home />} /> 
                 <Route path="/ai" element={<Layout />} >
