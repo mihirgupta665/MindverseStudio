@@ -119,20 +119,14 @@ export const generateImage = async (req, res) => {
 
         const base64Image = `data:image/png;base64,${Buffer.from(data, 'binary').toString('base64')}`;
 
-        
+        const {secure_url} = await cloudinary.uploader.upload(base64Image) 
 
-        await sql`INSERT INTO creations (user_id, prompt, content, type) VALUES
-        (${userId}, ${prompt}, ${content}, 'blog-title')`
 
-        if (plan !== 'premium') {
-            await clerkClient.users.updateUserMetadata(userId, {
-                privateMetadata: {
-                    free_usage: free_usage + 1
-                }
-            })
-        }
 
-        res.json({ success: true, content })
+        await sql`INSERT INTO creations (user_id, prompt, content, type, publish) VALUES
+        (${userId}, ${prompt}, ${secure_url}, 'image', ${publish ?? false })`
+
+        res.json({ success: true, content: secure_url })
 
 
     } catch (error) {
