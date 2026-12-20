@@ -13,7 +13,7 @@ const AI = new OpenAI({
 export const generateArticle = async (req, res) => {
     try{
         const {userId} = req.auth();
-        const {prompt, length} = req.body;
+        const { object } = req.body;
         const plan = req.plan;
         const free_usage = req.free_usage;
 
@@ -162,4 +162,36 @@ export const removeImageBackground = async (req, res) => {
         console.log(error.message)
         res.json({ success: false, message: error.message })
     }
-}  
+}
+
+export const removeImageObject = async (req, res) => {
+    try {
+        const { userId } = req.auth();
+        const { image } = req.file;
+        const plan = req.plan;
+
+        if (plan !== "premium") {
+            return res.json({ success: false, message: "This Feature is only available for premium subscriptions" })
+        }
+
+        const { public_id } = await cloudinary.uploader.upload(image.path)
+
+        const { imageUrl } = cloudinary.url(public_id, {
+            transformation: [{effect: `gen_remove:${object}`}],
+            resource_type: "image" 
+        })
+
+        await sql`INSERT INTO creations (user_id, prompt, content, type) VALUES
+        (${userId}, "Remove ${object} from Image", ${imageUrl}, 'image')`
+
+        res.json({ success: true, content: imageUrl })
+
+
+    } catch (error) {
+        console.log(error.message)
+        res.json({ success: false, message: error.message })
+    }
+}
+
+
+
