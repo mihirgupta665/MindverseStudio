@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/react";
 import axios from "axios";
 import { Scissors, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 
@@ -14,18 +14,32 @@ const RemoveObject = () => {
 
     const [loading, setLoading] = useState(false)
     const [content, setContent] = useState('')
+    const [imageRetryCount, setImageRetryCount] = useState(0)
+    const [retryingImage, setRetryingImage] = useState(false)
+    const [imageLoaded, setImageLoaded] = useState(false)
 
     const { getToken } = useAuth()
+
+    useEffect(() => {
+        if (!retryingImage) return
+
+        const timeoutId = window.setTimeout(() => {
+            setRetryingImage(false)
+            setImageRetryCount((count) => count + 1)
+        }, 3000)
+
+        return () => window.clearTimeout(timeoutId)
+    }, [retryingImage])
 
     const onSubmitHandler = async (e) => {
         e.preventDefault();
 
         try {
-            
             setLoading(true)
 
-            if(object.split(" ").length > 1){
-                return toast("Please enter only on object name")
+            if (object.trim().split(/\s+/).length > 1) {
+                toast("Please enter only one object name")
+                return
             }
 
             const formData = new FormData()
@@ -37,7 +51,10 @@ const RemoveObject = () => {
 
             if (data.success) {
                 setContent(data.content)
-                toast.success("Background Removed");
+                setImageRetryCount(0)
+                setRetryingImage(false)
+                setImageLoaded(false)
+                toast.success(`${object} removed`);
             }
             else {
                 toast.error(data.message)
@@ -47,8 +64,9 @@ const RemoveObject = () => {
         catch (error) {
             toast.error(error.message)
         }
-
-        setLoading(false)
+        finally {
+            setLoading(false)
+        }
 
     }
 
@@ -103,9 +121,33 @@ const RemoveObject = () => {
                         </div>
                     )
                     :(
-                        <img src={content} alt="image without object" className="mt-3 w-full h-full" />
+                        <img
+                            key={`${content}-${imageRetryCount}`}
+                            src={content}
+                            alt="image without object"
+                            className={`mt-3 w-full h-full${imageLoaded ? "" : " hidden"}`}
+                            onLoad={() => {
+                                setImageLoaded(true)
+                                setRetryingImage(false)
+                            }}
+                            onError={() => {
+                                setImageLoaded(false)
+                                if (imageRetryCount < 5) {
+                                    setRetryingImage(true)
+                                } else {
+                                    setRetryingImage(false)
+                                    toast.error("The processed image is still being prepared. Please try again shortly.")
+                                }
+                            }}
+                        />
                     )
                 }
+                {content && !imageLoaded && (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-gray-400">
+                        <span className="h-8 w-8 animate-spin rounded-full border-4 border-[#4A7AFF] border-t-transparent" />
+                        <p>Preparing your processed image…</p>
+                    </div>
+                )}
                 
                 
             </div>
