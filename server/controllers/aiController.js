@@ -70,7 +70,7 @@ export const generateBlogTitle = async (req, res) => {
         }
 
         const response = await AI.chat.completions.create({
-            model: "gemini-helium",
+            model: "gemini-3.5-flash-lite",
             messages: [
                 {
                     role: "user",
@@ -225,7 +225,7 @@ export const resumeReview = async (req, res) => {
             Resume Content:\n\n${resumeText}`
 
         const response = await AI.chat.completions.create({
-            model: "gemini-helium",
+            model: "gemini-3.5-flash-lite",
             messages: [
                 {
                     role: "user",
