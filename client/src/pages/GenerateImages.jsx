@@ -34,7 +34,7 @@ const GenerateImages = () => {
 
             if (data.success) {
                 setContent(data.content)
-                toast.success("Blog Titles Generated");
+                toast.success("Image Generated");
             }
             else {
                 toast.error(data.message)
