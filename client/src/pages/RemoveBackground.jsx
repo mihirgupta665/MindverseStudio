@@ -1,12 +1,48 @@
 import { Eraser, Sparkles } from "lucide-react";
 import { useState } from "react";
+import axios from "axios"
+import { useAuth } from "@clerk/react";
+
+axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
+
+
 
 const RemoveBackground = () => {
 
     const [input, setInput] = useState("")
 
+    const [loading, setLoading] = useState(false)
+    const [content, setContent] = useState('')
+
+    const { getToken } = useAuth()
+
     const onSubmitHandler = async (e) => {
         e.preventDefault();
+
+        try {
+        
+            setLoading(true)
+
+            const formData = new FormData()
+            formData.append("image", input)
+
+            const prompt = `Generate an image of ${input} in the style ${selectedStyle}`
+
+            const { data } = await axios.post("/api/ai/remove-image-background", { prompt, publish },
+                { headers: { Authorization: `Bearer ${await getToken()}` } })
+
+            if (data.success) {
+                setContent(data.content)
+                toast.success("Blog Titles Generated");
+            }
+            else {
+                toast.error(data.message)
+            } 
+
+        }
+        catch (error) {
+            
+        }
     }
 
 
