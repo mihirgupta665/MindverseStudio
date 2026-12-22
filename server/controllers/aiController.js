@@ -4,6 +4,7 @@ import sql from "../configs/db.js";
 import { clerkClient } from "@clerk/express";
 import {v2 as cloudinary} from "cloudinary"
 import fs from "fs"
+import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 
 const AI = new OpenAI({
@@ -230,7 +231,7 @@ export const resumeReview = async (req, res) => {
 
         const dataBuffer = fs.readFileSync(resume.path);
 
-        const parser = new PDFParse({ data: dataBuffer });
+        const parser = new PDFParse({ data: dataBuffer, CanvasFactory });
         const pdfData = await parser.getText();
 
         const resumeText = pdfData.text;
