@@ -235,13 +235,13 @@ export const resumeReview = async (req, res) => {
                 },
             ],
             temperature: 0.7,
-            max_tokens: 1000,
+            max_tokens: 1200,
         });
 
         const content = response.choices[0].message.content
 
         await sql`INSERT INTO creations (user_id, prompt, content, type) VALUES
-        (${userId}, "Review the uploaded resume", ${content}, 'resume-review')`
+        (${userId}, 'Review the uploaded resume', ${content}, 'resume-review')`
 
         res.json({ success: true, content })
 
