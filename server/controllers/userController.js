@@ -1,3 +1,4 @@
+import sql from "../configs/db.js";
 
 export const getUserCreations = async (req, res) => {
     try{

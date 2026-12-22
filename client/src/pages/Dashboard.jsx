@@ -1,15 +1,35 @@
 import { useEffect, useState } from "react";
 import { dummyCreationData } from "../assets/assets";
 import { Gem, Sparkles } from "lucide-react";
-import { Show } from "@clerk/react";
+import { Show, useAuth } from "@clerk/react";
 import CreationItem from "../components/CreationItem";
+import axios from "axios";
+
+axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
 const Dashboard = () => {
 
     const [creations, setCreations] = useState([])
+    const [loading, setLoading] = useState(true)
+    const { getToken } = useAuth()
 
     const getDashboardData = async () => {
-        setCreations(dummyCreationData)
+        
+        try {
+            
+            const {data} = await axios.get("/api/user/get-user-creations", {
+                headers : {Authorization: `Bearer ${await getToken()}`}
+            })
+
+            if(data.success){
+                
+            }
+
+        }
+        catch (error) {
+            
+        }
+
     }
 
     useEffect(() => {
