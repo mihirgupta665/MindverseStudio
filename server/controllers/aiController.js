@@ -2,7 +2,6 @@
 import OpenAI from "openai";
 import sql from "../configs/db.js";
 import { clerkClient } from "@clerk/express";
-import axios from "axios";
 import {v2 as cloudinary} from "cloudinary"
 import fs from "fs"
 import { PDFParse } from "pdf-parse";
@@ -113,14 +112,30 @@ export const generateImage = async (req, res) => {
             return res.json({ success: false, message: "This Feature is only available for premium subscriptions" })
         }
 
-        const formData = new FormData()
-        formData.append('prompt', prompt)
-        const {data} = await axios.post("https://clipdrop-api.co/text-to-image/v1", formData, {
-            headers: {'x-api-key' : process.env.your_api_key},
-            responseType: "arraybuffer",
-        })
+        if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
+            throw new Error("Cloudflare Workers AI credentials are missing from the server environment")
+        }
 
-        const base64Image = `data:image/png;base64,${Buffer.from(data, 'binary').toString('base64')}`;
+        const cloudflareResponse = await fetch(
+            `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ prompt }),
+            }
+        )
+        const cloudflareData = await cloudflareResponse.json()
+        const generatedImage = cloudflareData?.result?.image
+
+        if (!cloudflareResponse.ok || !cloudflareData.success || !generatedImage) {
+            const cloudflareMessage = cloudflareData?.errors?.[0]?.message
+            throw new Error(cloudflareMessage || `Cloudflare image generation failed (${cloudflareResponse.status})`)
+        }
+
+        const base64Image = `data:image/jpeg;base64,${generatedImage}`
 
         const {secure_url} = await cloudinary.uploader.upload(base64Image) 
 

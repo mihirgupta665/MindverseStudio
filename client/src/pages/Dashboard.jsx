@@ -4,6 +4,7 @@ import { Gem, Sparkles } from "lucide-react";
 import { Show, useAuth } from "@clerk/react";
 import CreationItem from "../components/CreationItem";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
@@ -22,13 +23,18 @@ const Dashboard = () => {
             })
 
             if(data.success){
-                
+                setCreations(data.creations)
+            }
+            else{
+                toast.error(data.message)
             }
 
         }
         catch (error) {
-            
+            toast.error(error.message)
         }
+
+        setLoading(false)
 
     }
 
@@ -69,12 +75,24 @@ const Dashboard = () => {
 
             </div>
 
-            <div className="space-y-3">
-                <p className="mt-6 mb-4">Recent Creations</p>
-                {
-                    creations.map((item) => <CreationItem key={item.id} item={item} />)
-                }
-            </div>
+            {
+                loading ? (
+                    <div className="flex justify-center items-center h-3/4">
+                        <div className="animate-spin rounded-full h-11 w-11 border-3
+                        border-purple-500 border-t-transparent"></div>
+                    </div>
+                )
+                :(
+                    <div className="space-y-3">
+                        <p className="mt-6 mb-4">Recent Creations</p>
+                        {
+                            creations.map((item) => <CreationItem key={item.id} item={item} />)
+                        }
+                    </div>
+                )
+            }
+
+            
 
         </div>
     )
