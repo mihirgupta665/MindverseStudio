@@ -6,14 +6,17 @@ const CreationItem = ({item}) => {
     const [expanded, setExpanded] = useState(false)
 
   return (
-    <div onClick={() => setExpanded(!expanded)} className="p-4 max-w-5xl text-sm bg-white border border-gray-200 rounded-lg cursor-pointer">
+    <div onClick={() => setExpanded(!expanded)} className="max-w-5xl cursor-pointer rounded-xl border border-gray-200 bg-white p-4 text-sm transition duration-200 hover:border-violet-200 hover:shadow-md">
         <div className="flex justify-between items-center gap-4">
-            <div>
-                <h2>{item.prompt}</h2>
-                <p className="text-gray-500">{item.type} - {new Date(item.created_at).toLocaleDateString()}</p>
+            <div className="min-w-0">
+                <h2 className="line-clamp-2 font-medium leading-relaxed text-slate-800">{item.prompt}</h2>
+                <p className="mt-1 text-xs font-medium tracking-wide text-slate-400">
+                    {item.type} <span className="px-1">·</span> {new Date(item.created_at).toLocaleDateString()}
+                </p>
             </div>
-            <button className='bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E40AF]
-                px-4 py-1 rounded-full'>{item.type}</button> 
+            <button className='shrink-0 rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-xs font-medium capitalize text-violet-700'>
+                {item.type}
+            </button>
         </div>
         {
             expanded && (
