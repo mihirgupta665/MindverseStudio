@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Markdown from "react-markdown"
+import { CopyTextButton } from "./OutputActionButtons";
 
 const CreationItem = ({item}) => {
 
@@ -14,9 +15,12 @@ const CreationItem = ({item}) => {
                     {item.type} <span className="px-1">·</span> {new Date(item.created_at).toLocaleDateString()}
                 </p>
             </div>
-            <button className='shrink-0 rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-xs font-medium capitalize text-violet-700'>
-                {item.type}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+                {expanded && item.type !== "image" && <CopyTextButton text={item.content} />}
+                <button className='rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-xs font-medium capitalize text-violet-700'>
+                    {item.type}
+                </button>
+            </div>
         </div>
         {
             expanded && (

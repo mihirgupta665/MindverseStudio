@@ -4,6 +4,7 @@ import axios from "axios";
 import { getToken, useAuth } from "@clerk/react";
 import { toast } from "react-toastify";
 import Markdown from "react-markdown";
+import { CopyTextButton } from "../components/OutputActionButtons";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL
 
@@ -92,9 +93,12 @@ const WriteArticles = () => {
             {/* Right Col */}
             <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border
             border-gray-200 min-h-96 max-h-[600px]'>
-                <div className="flex items-center gap-3">
-                    <Edit className="w-5 h-5 text-[#4A7AFF]"/>
-                    <h1 className="text-xl font-semibold">Generated Article</h1>
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <Edit className="w-5 h-5 text-[#4A7AFF]"/>
+                        <h1 className="text-xl font-semibold">Generated Article</h1>
+                    </div>
+                    <CopyTextButton text={content} />
                 </div>
 
                 {!content ? (

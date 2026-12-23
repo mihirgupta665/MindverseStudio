@@ -1,8 +1,9 @@
 import { Eraser, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import axios from "axios"
 import { useAuth } from "@clerk/react";
 import { toast } from "react-toastify";
+import { ImageDownloadButton } from "../components/OutputActionButtons";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
@@ -10,10 +11,21 @@ axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
 const RemoveBackground = () => {
 
-    const [input, setInput] = useState("")
+    const [input, setInput] = useState(null)
 
     const [loading, setLoading] = useState(false)
     const [content, setContent] = useState('')
+
+    const imagePreview = useMemo(
+        () => input ? URL.createObjectURL(input) : null,
+        [input]
+    )
+
+    useEffect(() => {
+        return () => {
+            if (imagePreview) URL.revokeObjectURL(imagePreview)
+        }
+    }, [imagePreview])
 
     const { getToken } = useAuth()
 
@@ -59,11 +71,21 @@ const RemoveBackground = () => {
                 </div>
 
                 <p className="mt-6 text-sm font-medium">Upload Image</p>
-                <input onChange={(e) => setInput(e.target.files[0])} type="file" 
+                <input onChange={(e) => {
+                    setInput(e.target.files?.[0] || null)
+                    setContent('')
+                }} type="file" 
                 accept="image/*" className="w-full p-2 px-3 mt-2 outline-none text-sm rounded-md 
                 border border-gray-300 text-gray-600 cursor-pointer"  required />
 
                 <p className="text-xs text-gray-500 font-light mt-1">Supports JPG, PNG, and other image formats</p>
+
+                {imagePreview && (
+                    <div className="mt-4 rounded-lg border border-gray-200 bg-slate-50 p-3">
+                        <p className="mb-2 text-xs font-medium text-slate-500">Original image preview</p>
+                        <img src={imagePreview} alt="Selected image preview" className="max-h-64 w-full rounded-md object-contain" />
+                    </div>
+                )}
 
                 <button disabled={loading} className='w-full flex justify-center items-center gap-2
                 bg-gradient-to-r from-[#F6AB41] to-[#FF4938] text-white px-4 py-2 mt-4 
@@ -81,9 +103,12 @@ const RemoveBackground = () => {
             {/* Right Col */}
             <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border
             border-gray-200 min-h-96'>
-                <div className="flex items-center gap-3">
-                    <Eraser className="w-5 h-5 text-[#FF4938]" />
-                    <h1 className="text-xl font-semibold">Processed Image   </h1>
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <Eraser className="w-5 h-5 text-[#FF4938]" />
+                        <h1 className="text-xl font-semibold">Processed Image</h1>
+                    </div>
+                    <ImageDownloadButton src={content} filename="mindverse-background-removed" />
                 </div>
 
                 {

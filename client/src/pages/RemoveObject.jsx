@@ -1,15 +1,16 @@
 import { useAuth } from "@clerk/react";
 import axios from "axios";
 import { Scissors, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
+import { ImageDownloadButton } from "../components/OutputActionButtons";
 
 
 axios.defaults.baseURL =  import.meta.env.VITE_BASE_URL;
 
 const RemoveObject = () => {
 
-    const [input, setInput] = useState("")
+    const [input, setInput] = useState(null)
     const [object, setObject] = useState("")
 
     const [loading, setLoading] = useState(false)
@@ -17,6 +18,17 @@ const RemoveObject = () => {
     const [imageRetryCount, setImageRetryCount] = useState(0)
     const [retryingImage, setRetryingImage] = useState(false)
     const [imageLoaded, setImageLoaded] = useState(false)
+
+    const imagePreview = useMemo(
+        () => input ? URL.createObjectURL(input) : null,
+        [input]
+    )
+
+    useEffect(() => {
+        return () => {
+            if (imagePreview) URL.revokeObjectURL(imagePreview)
+        }
+    }, [imagePreview])
 
     const { getToken } = useAuth()
 
@@ -81,9 +93,22 @@ const RemoveObject = () => {
                 </div>
 
                 <p className="mt-6 text-sm font-medium">Upload Image</p>
-                <input onChange={(e) => setInput(e.target.files[0])} type="file"
+                <input onChange={(e) => {
+                    setInput(e.target.files?.[0] || null)
+                    setContent('')
+                    setImageLoaded(false)
+                    setImageRetryCount(0)
+                    setRetryingImage(false)
+                }} type="file"
                     accept="image/*" className="w-full p-2 px-3 mt-2 outline-none text-sm rounded-md 
                 border border-gray-300 text-gray-600 cursor-pointer"  required />
+
+                {imagePreview && (
+                    <div className="mt-4 rounded-lg border border-gray-200 bg-slate-50 p-3">
+                        <p className="mb-2 text-xs font-medium text-slate-500">Original image preview</p>
+                        <img src={imagePreview} alt="Selected image preview" className="max-h-64 w-full rounded-md object-contain" />
+                    </div>
+                )}
 
                 <p className="mt-6 text-sm font-medium">Describe Object name to remove</p>
                 <textarea onChange={(e) => setObject(e.target.value)} value={object} rows={4} className="w-full p-2 px-3 mt-2 outline-none text-sm 
@@ -107,9 +132,12 @@ const RemoveObject = () => {
             {/* Right Col */}
             <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border
             border-gray-200 min-h-96'>
-                <div className="flex items-center gap-3">
-                    <Scissors className="w-5 h-5 text-[#4A7AFF]" />
-                    <h1 className="text-xl font-semibold">Processed Image   </h1>
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <Scissors className="w-5 h-5 text-[#4A7AFF]" />
+                        <h1 className="text-xl font-semibold">Processed Image</h1>
+                    </div>
+                    <ImageDownloadButton src={content} filename="mindverse-object-removed" />
                 </div>
                 {
                     !content ? (

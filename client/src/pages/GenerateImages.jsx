@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { useAuth } from "@clerk/react";
 import { toast } from "react-toastify";
+import { ImageDownloadButton } from "../components/OutputActionButtons";
 
 axios.defaults.baseURL = import.meta.env.VITE_BASE_URL
 
@@ -129,7 +130,10 @@ const GenerateImages = () => {
                         )}
                     </div>
                     {referencePreview && (
-                        <img src={referencePreview} alt="Selected image preview" className="mt-2 h-20 w-20 rounded-md border border-gray-200 object-cover" />
+                        <div className="mt-3 rounded-lg border border-gray-200 bg-slate-50 p-3">
+                            <p className="mb-2 text-xs font-medium text-slate-500">Original image preview</p>
+                            <img src={referencePreview} alt="Selected image preview" className="max-h-64 w-full rounded-md object-contain" />
+                        </div>
                     )}
                     <p className="mt-1 text-xs text-gray-400">{referenceImage ? "Your description will be used as edit instructions." : "Add an image to edit it with your description."}</p>
                 </div>
@@ -174,9 +178,12 @@ const GenerateImages = () => {
             {/* Right Col */}
             <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border
             border-gray-200 min-h-96'>
-                <div className="flex items-center gap-3">
-                    <Image className="w-5 h-5 text-[#00AD25]" />
-                    <h1 className="text-xl font-semibold">Generated Image</h1>
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <Image className="w-5 h-5 text-[#00AD25]" />
+                        <h1 className="text-xl font-semibold">Generated Image</h1>
+                    </div>
+                    <ImageDownloadButton src={content} filename="mindverse-generated-image" />
                 </div>
                 {
                     !content ? (
