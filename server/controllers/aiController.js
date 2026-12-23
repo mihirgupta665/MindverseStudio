@@ -6,6 +6,7 @@ import {v2 as cloudinary} from "cloudinary"
 import fs from "fs"
 import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 
 const AI = new OpenAI({
     apiKey: process.env.GEMINI_API_KEY,
@@ -107,7 +108,15 @@ export const generateImage = async (req, res) => {
     try {
         const { userId } = req.auth();
         const { prompt, publish } = req.body;
+        const referenceImage = req.file;
         const plan = req.plan;
+
+        if (typeof prompt !== "string" || !prompt.trim()) {
+            return res.status(400).json({ success: false, message: "Please describe the image you want to create" })
+        }
+        if (prompt.trim().length > 2048) {
+            return res.status(400).json({ success: false, message: "Please keep your image description under 2,048 characters" })
+        }
 
         if (plan !== "premium") {
             return res.json({ success: false, message: "This Feature is only available for premium subscriptions" })
@@ -117,17 +126,45 @@ export const generateImage = async (req, res) => {
             throw new Error("Cloudflare Workers AI credentials are missing from the server environment")
         }
 
-        const cloudflareResponse = await fetch(
-            `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ prompt }),
-            }
-        )
+        let cloudflareResponse
+        if (referenceImage) {
+            const decodedImage = await loadImage(referenceImage.buffer)
+            const scale = Math.min(1, 512 / decodedImage.width, 512 / decodedImage.height)
+            const width = Math.max(1, Math.round(decodedImage.width * scale))
+            const height = Math.max(1, Math.round(decodedImage.height * scale))
+            const resizedCanvas = createCanvas(width, height)
+            const context = resizedCanvas.getContext("2d")
+            context.drawImage(decodedImage, 0, 0, width, height)
+            const modelImage = resizedCanvas.toBuffer("image/jpeg", 90)
+            const modelInput = new FormData()
+            modelInput.append("prompt", prompt.trim())
+            modelInput.append(
+                "input_image_0",
+                new Blob([modelImage], { type: "image/jpeg" }),
+                "reference.jpg"
+            )
+
+            cloudflareResponse = await fetch(
+                `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`,
+                {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
+                    body: modelInput,
+                }
+            )
+        } else {
+            cloudflareResponse = await fetch(
+                `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ prompt: prompt.trim() }),
+                }
+            )
+        }
         const cloudflareData = await cloudflareResponse.json()
         const generatedImage = cloudflareData?.result?.image
 
@@ -141,7 +178,7 @@ export const generateImage = async (req, res) => {
         const {secure_url} = await cloudinary.uploader.upload(base64Image) 
 
         await sql`INSERT INTO creations (user_id, prompt, content, type, publish) VALUES
-        (${userId}, ${prompt}, ${secure_url}, 'image', ${publish ?? false })`
+        (${userId}, ${prompt.trim()}, ${secure_url}, 'image', ${publish === "true" || publish === true })`
 
         res.json({ success: true, content: secure_url })
 
