@@ -17,6 +17,32 @@
     z-index:10;
 }
 
+@keyframes empty-creation-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes empty-creation-gradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.empty-creation-float {
+    animation: empty-creation-float 3.6s ease-in-out infinite;
+}
+
+.empty-creation-title {
+    background-size: 200% 200%;
+    animation: empty-creation-gradient 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .empty-creation-float,
+    .empty-creation-title {
+        animation: none;
+    }
+}
+
 .community-creation-card {
     transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
     transform-style: preserve-3d;
