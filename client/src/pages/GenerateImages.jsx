@@ -112,7 +112,7 @@ const GenerateImages = () => {
                         <div className="flex-1 flex justify-center items-center">
                             <div className="text-sm flex flex-col items-center gap-5 text-gray-400">
                                 <Image className="w-8 h-9" />
-                                <p>Ent er a topic and click "Generate Image" to get started</p>
+                                <p>Enter a topic and click "Generate Image" to get started</p>
                             </div>
                         </div>
                     )

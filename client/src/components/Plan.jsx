@@ -3,13 +3,13 @@ import {PricingTable} from "@clerk/react"
 
 const Plan = () => {
     return (
-        <div className="max-w-2xl mx-auto z-20 my-24" >
+        <div className="z-20 mx-auto my-14 w-full max-w-2xl px-4 sm:my-24 sm:px-6">
             <div className="text-center" >
-                <h2 className="text-slate-700 text-[42px] font-semibold">Choose Your Plan</h2>
-                <p className="text-gray-500 max-w-lg mx-auto">Start for free and scale up as you grow. Find the
+                <h2 className="text-slate-700 text-3xl font-semibold leading-tight sm:text-[42px]">Choose Your Plan</h2>
+                <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-gray-500 sm:text-base">Start for free and scale up as you grow. Find the
                 perfect plan for your content creation needs .</p>
             </div>
-            <div className="mt-14 max-sm:mx-8">
+            <div className="mt-10 max-sm:mx-1 sm:mt-14">
                 <PricingTable />
             </div>
         </div>
