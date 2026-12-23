@@ -37,6 +37,26 @@ const AiTools = () => {
                     </div>
                 ))}
             </div>
+
+            <div className="relative isolate mx-auto mt-12 max-w-5xl overflow-hidden rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 px-6 py-12 text-center shadow-[0_18px_50px_rgba(91,33,182,0.08)] sm:px-12 sm:py-14">
+                <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-violet-200/40 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-28 -left-12 -z-10 h-64 w-64 rounded-full bg-fuchsia-200/40 blur-3xl" />
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-violet-600">
+                    Your next idea starts here
+                </p>
+                <h3 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">
+                    Ready to make something amazing?
+                </h3>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                    Pick a tool, bring your idea, and let AI help you create.
+                </p>
+                <button
+                    onClick={() => navigate("/ai")}
+                    className="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/30 active:translate-y-0 cursor-pointer"
+                >
+                    Start Creating Now
+                </button>
+            </div>
         </div>
     );
 };
